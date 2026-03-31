@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASSER OS ULTRA PRO - FULL EDITION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap');
+        
+        :root {
+            --accent: #2563eb;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: #020617;
+            color: white;
+            user-select: none;
+        }
+        .desktop {
+            height: 100vh;
+            width: 100vw;
+            background: url('https://images.unsplash.com/photo-1477346611705-65d1883cee1e?q=80&w=2070') no-repeat center center/cover;
+            position: relative;
+            transition: background-image 0.5s ease-in-out;
+        }
+        .top-bar {
+            height: 32px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            font-size: 13px;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+        .window {
+            position: absolute;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            z-index: 10;
+            overflow: hidden;
+        }
+        .window-header {
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: move;
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; cursor: pointer; transition: 0.2s; }
+        .dot:hover { transform: scale(1.2); }
+        .dot-red { background: #ff5f56; }
+        .dock {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(25px);
+            padding: 10px 15px;
+            border-radius: 24px;
+            display: flex;
+            gap: 12px;
+            border: 1px solid var(--border);
+            z-index: 1000;
+        }
+        .dock-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+        .dock-icon:hover { transform: translateY(-12px) scale(1.2); background: rgba(255,255,255,0.2); }
+        
+        .active-dot {
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -6px;
+            opacity: 0;
+        }
+        .app-active .active-dot { opacity: 1; }
+        
+        /* Lock Screen Styling */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: url('https://images.unsplash.com/photo-1477346611705-65d1883cee1e?q=80&w=2070') no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        .lock-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(15px);
+        }
+        .lock-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        
+        .desktop-icon {
+            width: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+        .desktop-icon:hover { background: rgba(255,255,255,0.15); }
+        .desktop-icon i { font-size: 40px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+        .desktop-icon span { font-size: 12px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); font-weight: 500; }
+        
+        #start-menu {
+            position: fixed;
+            bottom: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 540px;
+            height: 480px;
+            background: var(--glass);
+            backdrop-filter: blur(35px);
+            border-radius: 24px;
+            display: none;
+            z-index: 999;
+            padding: 30px;
+            border: 1px solid var(--border);
+        }
+        iframe { width: 100%; height: 100%; border: none; background: white; border-radius: 0 0 12px 12px; }
+        
+        /* Glass Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Lock Screen -->
+    <div id="lock-screen">
+        <div class="lock-overlay"></div>
+        <div class="lock-content w-80">
+            <h1 id="lock-clock" class="text-7xl font-light mb-4 text-white">00:00</h1>
+            <p id="lock-date" class="text-lg opacity-80 mb-12 text-white">التاريخ اليوم</p>
+            
+            <div class="bg-white/10 backdrop-blur-xl p-6 rounded-3xl border border-white/20">
+                <div class="w-16 h-16 bg-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center text-2xl font-bold shadow-lg text-white">N</div>
+                <h2 class="mb-4 text-sm font-bold text-white">مرحباً ناصر</h2>
+                <input type="password" id="pin-input" placeholder="كلمة المرور (1234)" 
+                       class="w-full bg-white/10 border border-white/20 rounded-xl p-3 text-center outline-none focus:ring-2 focus:ring-blue-500 mb-3 text-sm text-white placeholder-white/30"
+                       onkeydown="if(event.key==='Enter') unlockSystem()">
+                <button onclick="unlockSystem()" class="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold text-sm transition text-white">دخول</button>
+                <p id="lock-error" class="text-red-400 text-[10px] mt-2 hidden">كلمة مرور خاطئة!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="desktop" id="desktop">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="flex items-center gap-5">
+                <i class="fas fa-bolt text-yellow-400 cursor-pointer hover:scale-110 transition" onclick="toggleStart()"></i>
+                <div class="group relative cursor-pointer">
+                    <span class="font-bold" id="system-user-display">ناصر</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="clock" class="font-mono">00:00:00</span>
+                <div class="flex items-center gap-2 px-2 py-1 rounded bg-white/5" title="حالة الشبكة">
+                    <i id="wifi-icon" class="fas fa-wifi text-blue-400"></i>
+                </div>
+                <div class="flex items-center gap-2 px-2 py-1 rounded bg-white/5" title="البطارية الحقيقية">
+                    <span id="battery-level" class="text-[10px] font-bold">--%</span>
+                    <i id="battery-icon" class="fas fa-battery-full text-green-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Icons -->
+        <div id="desktop-icons" class="p-10 flex flex-wrap flex-col h-[85vh] gap-4 content-start"></div>
+
+        <!-- Start Menu -->
+        <div id="start-menu">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-xl font-bold">كل التطبيقات</h2>
+                <div class="flex items-center gap-3 bg-white/10 px-4 py-2 rounded-full">
+                    <span id="start-user-name" class="text-sm">ناصر</span>
+                    <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold">N</div>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-4" id="start-apps-list">
+                <!-- Apps injected here -->
+            </div>
+            <div class="absolute bottom-8 left-0 w-full px-8 flex gap-2">
+                <button onclick="lockAgain()" class="flex-1 bg-white/5 hover:bg-red-500/20 p-3 rounded-xl text-xs transition border border-white/5">تأمين النظام</button>
+                <button onclick="location.reload()" class="flex-1 bg-white/5 hover:bg-blue-500/20 p-3 rounded-xl text-xs transition border border-white/5">إعادة التشغيل</button>
+            </div>
+        </div>
+
+        <!-- Settings Window -->
+        <div id="app-settings" class="window" style="width: 500px; height: 500px; top: 100px; left: 100px;">
+            <div class="window-header" onmousedown="initDrag(event, 'app-settings')">
+                <div class="flex gap-2"><div class="dot dot-red" onclick="closeApp('settings')"></div></div>
+                <span class="text-xs font-bold">الإعدادات</span>
+                <div class="w-5"></div>
+            </div>
+            <div class="p-8 overflow-y-auto h-full">
+                <section class="mb-8">
+                    <h3 class="text-sm font-bold text-blue-400 mb-4 border-b border-white/10 pb-2">التخصيص والخلفية</h3>
+                    <input type="file" id="bg-upload" accept="image/*" class="hidden" onchange="handleBgUpload(this)">
+                    <button onclick="document.getElementById('bg-upload').click()" class="w-full bg-blue-600 hover:bg-blue-500 p-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 mb-4">
+                        <i class="fas fa-upload"></i> رفع خلفية خاصة
+                    </button>
+                </section>
+                <section class="mb-8">
+                    <h3 class="text-sm font-bold text-blue-400 mb-4 border-b border-white/10 pb-2">الأمان</h3>
+                    <div class="flex gap-2">
+                        <input type="password" id="new-pin" placeholder="رمز PIN جديد..." class="flex-1 bg-white/5 p-3 rounded-xl outline-none border border-white/10 text-xs text-white">
+                        <button onclick="updatePin()" class="bg-green-600 px-4 rounded-xl text-xs hover:bg-green-500 transition">تحديث</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Files Window -->
+        <div id="app-files" class="window" style="width: 600px; height: 400px; top: 150px; left: 200px;">
+            <div class="window-header" onmousedown="initDrag(event, 'app-files')">
+                <div class="flex gap-2"><div class="dot dot-red" onclick="closeApp('files')"></div></div>
+                <span class="text-xs font-bold">ملفاتي</span>
+                <div class="w-5"></div>
+            </div>
+            <div class="p-6 grid grid-cols-4 gap-4" id="files-list"></div>
+        </div>
+
+        <!-- Calculator Window -->
+        <div id="app-calc" class="window" style="width: 320px; height: 450px; top: 120px; left: 300px;">
+            <div class="window-header" onmousedown="initDrag(event, 'app-calc')">
+                <div class="flex gap-2"><div class="dot dot-red" onclick="closeApp('calc')"></div></div>
+                <span class="text-xs font-bold">الحاسبة</span>
+                <div class="w-5"></div>
+            </div>
+            <div class="p-4 bg-black/20 flex-1 flex flex-col">
+                <input type="text" id="calc-display" readonly class="w-full text-right bg-transparent text-3xl mb-4 outline-none px-2 py-4 border-b border-white/10">
+                <div class="grid grid-cols-4 gap-2 flex-1"></div>
+            </div>
+        </div>
+
+        <!-- Store Window -->
+        <div id="app-store" class="window" style="width: 700px; height: 550px; top: 80px; left: 250px;">
+            <div class="window-header" onmousedown="initDrag(event, 'app-store')">
+                <div class="flex gap-2"><div class="dot dot-red" onclick="closeApp('store')"></div></div>
+                <span class="text-xs font-bold">متجر التطبيقات</span>
+                <div class="w-5"></div>
+            </div>
+            <div class="p-6 grid grid-cols-3 gap-6" id="store-list"></div>
+        </div>
+
+        <!-- Browser Window -->
+        <div id="app-browser" class="window" style="width: 800px; height: 500px; top: 50px; left: 150px;">
+            <div class="window-header" onmousedown="initDrag(event, 'app-browser')">
+                <div class="flex gap-2"><div class="dot dot-red" onclick="closeApp('browser')"></div></div>
+                <div class="flex-1 mx-4">
+                    <input type="text" id="browser-url" placeholder="ابحث أو أدخل رابط..." class="w-full bg-black/30 rounded-full px-4 py-1 text-xs outline-none border border-white/10 text-white" onkeydown="if(event.key==='Enter') navigateBrowser()">
+                </div>
+            </div>
+            <div class="flex-1 bg-white">
+                <iframe id="browser-frame" src="https://www.google.com/search?igu=1"></iframe>
+            </div>
+        </div>
+
+        <!-- Notes Window -->
+        <div id="app-notes" class="window" style="width: 400px; height: 500px; top: 150px; left: 400px;">
+            <div class="window-header" onmousedown="initDrag(event, 'app-notes')">
+                <div class="flex gap-2"><div class="dot dot-red" onclick="closeApp('notes')"></div></div>
+                <span class="text-xs font-bold">الملاحظات</span>
+                <div class="w-5"></div>
+            </div>
+            <textarea class="flex-1 bg-transparent p-6 outline-none resize-none text-sm leading-relaxed" placeholder="ابدأ الكتابة هنا..."></textarea>
+        </div>
+
+        <!-- Dock -->
+        <div class="dock">
+            <div class="dock-icon" onclick="toggleStart()"><i class="fab fa-windows text-2xl text-blue-500"></i></div>
+            <div class="dock-icon" id="dock-browser" onclick="openApp('browser')"><i class="fas fa-globe text-2xl text-blue-400"></i><div class="active-dot"></div></div>
+            <div class="dock-icon" id="dock-files" onclick="openApp('files')"><i class="fas fa-folder text-2xl text-yellow-500"></i><div class="active-dot"></div></div>
+            <div class="dock-icon" id="dock-calc" onclick="openApp('calc')"><i class="fas fa-calculator text-2xl text-orange-400"></i><div class="active-dot"></div></div>
+            <div class="dock-icon" id="dock-notes" onclick="openApp('notes')"><i class="fas fa-sticky-note text-2xl text-yellow-300"></i><div class="active-dot"></div></div>
+            <div class="dock-icon" id="dock-store" onclick="openApp('store')"><i class="fas fa-shopping-bag text-2xl text-pink-400"></i><div class="active-dot"></div></div>
+            <div class="dock-icon" id="dock-settings" onclick="openApp('settings')"><i class="fas fa-cog text-2xl text-slate-400"></i><div class="active-dot"></div></div>
+        </div>
+    </div>
+
+    <script>
+        let systemPin = "1234";
+
+        const ALL_APPS = [
+            { id: 'browser', name: 'المتصفح', icon: 'fa-globe text-blue-400' },
+            { id: 'files', name: 'ملفاتي', icon: 'fa-folder text-yellow-500' },
+            { id: 'calc', name: 'الحاسبة', icon: 'fa-calculator text-orange-400' },
+            { id: 'notes', name: 'الملاحظات', icon: 'fa-sticky-note text-yellow-300' },
+            { id: 'store', name: 'المتجر', icon: 'fa-shopping-bag text-pink-400' },
+            { id: 'settings', name: 'الإعدادات', icon: 'fa-cog text-slate-400' }
+        ];
+
+        // --- Core Logic ---
+        function unlockSystem() {
+            const input = document.getElementById('pin-input');
+            const error = document.getElementById('lock-error');
+            
+            if (input.value === systemPin) {
+                document.getElementById('lock-screen').style.display = 'none';
+                input.value = "";
+                error.classList.add('hidden');
+            } else {
+                error.classList.remove('hidden');
+                input.value = "";
+                input.focus();
+            }
+        }
+
+        function lockAgain() {
+            document.getElementById('lock-screen').style.display = 'flex';
+            document.getElementById('start-menu').style.display = 'none';
+        }
+
+        function updatePin() {
+            const val = document.getElementById('new-pin').value;
+            if (val.length >= 4) {
+                systemPin = val;
+                alert("تم تغيير الرمز بنجاح!");
+                document.getElementById('new-pin').value = "";
+            }
+        }
+
+        // --- Battery & Network ---
+        async function updateBattery() {
+            if ('getBattery' in navigator) {
+                const b = await navigator.getBattery();
+                const update = () => {
+                    const level = Math.round(b.level * 100);
+                    document.getElementById('battery-level').innerText = level + "%";
+                    const icon = document.getElementById('battery-icon');
+                    if (b.charging) icon.className = "fas fa-battery-bolt text-yellow-400";
+                    else if (level > 70) icon.className = "fas fa-battery-full text-green-400";
+                    else if (level > 20) icon.className = "fas fa-battery-half text-orange-400";
+                    else icon.className = "fas fa-battery-empty text-red-500";
+                };
+                update();
+                b.onlevelchange = b.onchargingchange = update;
+            }
+        }
+
+        // --- App Management ---
+        function openApp(id) {
+            const win = document.getElementById('app-' + id);
+            if (win) {
+                win.style.display = 'flex';
+                bringToFront(win);
+                document.getElementById('dock-' + id)?.classList.add('app-active');
+            }
+        }
+
+        function closeApp(id) {
+            document.getElementById('app-' + id).style.display = 'none';
+            document.getElementById('dock-' + id)?.classList.remove('app-active');
+        }
+
+        function bringToFront(el) {
+            document.querySelectorAll('.window').forEach(w => w.style.zIndex = 10);
+            el.style.zIndex = 100;
+        }
+
+        function toggleStart() {
+            const menu = document.getElementById('start-menu');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function handleBgUpload(input) {
+            if (input.files?.[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('desktop').style.backgroundImage = `url('${e.target.result}')`;
+                    document.getElementById('lock-screen').style.backgroundImage = `url('${e.target.result}')`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function navigateBrowser() {
+            const val = document.getElementById('browser-url').value;
+            const frame = document.getElementById('browser-frame');
+            frame.src = val.includes('.') ? (val.startsWith('http') ? val : 'https://' + val) : 'https://www.google.com/search?igu=1&q=' + val;
+        }
+
+        // --- Initializers ---
+        function initSystem() {
+            // Render Desktop Icons
+            document.getElementById('desktop-icons').innerHTML = ALL_APPS.map(app => `
+                <div class="desktop-icon" ondblclick="openApp('${app.id}')">
+                    <i class="fas ${app.icon}"></i>
+                    <span>${app.name}</span>
+                </div>
+            `).join('');
+
+            // Render Start Menu
+            document.getElementById('start-apps-list').innerHTML = ALL_APPS.map(app => `
+                <div class="flex flex-col items-center p-3 hover:bg-white/10 rounded-2xl cursor-pointer" onclick="openApp('${app.id}'); toggleStart()">
+                    <i class="fas ${app.icon} text-3xl"></i>
+                    <span class="text-[10px] mt-2">${app.name}</span>
+                </div>
+            `).join('');
+
+            // Render Files
+            document.getElementById('files-list').innerHTML = ['الصور', 'المستندات', 'الموسيقى', 'التنزيلات'].map(f => `
+                <div class="flex flex-col items-center p-4 hover:bg-white/5 rounded-xl cursor-pointer">
+                    <i class="fas fa-folder text-3xl mb-2 text-yellow-500"></i>
+                    <span class="text-[10px]">${f}</span>
+                </div>
+            `).join('');
+
+            // Render Calc Buttons
+            const btns = ['C', '÷', '×', 'DEL', '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '=', '0', '.'];
+            document.querySelector('#app-calc .grid').innerHTML = btns.map(b => `
+                <button onclick="handleCalc('${b}')" class="p-3 bg-white/5 hover:bg-white/10 rounded-lg font-bold text-sm text-white">${b}</button>
+            `).join('');
+
+            // Render Store
+            document.getElementById('store-list').innerHTML = ['فيسبوك', 'واتساب', 'يوتيوب'].map(app => `
+                <div class="bg-white/5 p-4 rounded-2xl text-center border border-white/5">
+                    <i class="fab fa-${app === 'يوتيوب' ? 'youtube text-red-600' : app === 'فيسبوك' ? 'facebook text-blue-600' : 'whatsapp text-green-500'} text-4xl mb-4"></i>
+                    <h4 class="text-xs font-bold mb-3">${app}</h4>
+                    <button class="w-full bg-blue-600 text-[10px] py-2 rounded-lg text-white">تثبيت</button>
+                </div>
+            `).join('');
+        }
+
+        function handleCalc(val) {
+            const disp = document.getElementById('calc-display');
+            if (val === '=') {
+                try { disp.value = eval(disp.value.replace('×', '*').replace('÷', '/')); } catch { disp.value = 'Error'; }
+            } else if (val === 'C') { disp.value = ''; }
+            else if (val === 'DEL') { disp.value = disp.value.slice(0, -1); }
+            else { disp.value += val; }
+        }
+
+        function initDrag(e, id) {
+            const win = document.getElementById(id);
+            let sx = e.clientX, sy = e.clientY, sl = win.offsetLeft, st = win.offsetTop;
+            bringToFront(win);
+            const move = ev => {
+                win.style.left = (sl + ev.clientX - sx) + 'px';
+                win.style.top = (st + ev.clientY - sy) + 'px';
+            };
+            const stop = () => {
+                window.removeEventListener('mousemove', move);
+                window.removeEventListener('mouseup', stop);
+            };
+            window.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', stop);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('ar-EG', { hour12: false });
+            document.getElementById('lock-clock').innerText = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('lock-date').innerText = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        window.onload = () => {
+            initSystem();
+            updateClock();
+            setInterval(updateClock, 1000);
+            updateBattery();
+            const updateNet = () => document.getElementById('wifi-icon').className = `fas fa-wifi ${navigator.onLine ? 'text-blue-400' : 'text-red-500'}`;
+            window.ononline = window.onoffline = updateNet;
+            updateNet();
+        };
+    </script>
+</body>
+</html>
